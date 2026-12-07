@@ -147,7 +147,7 @@ workflow GuardianInvitationMailing {
     Expire { Within = TimeSpan.Zero; Accrues = false; }
     on Expire {
       var invitation = this.Item;
-      SendMail(App.Setting<GuardianshipSetup>().Mails.Invitation(invitation, GuardianInvitation.DisplayNameOf(invitation.InvitedBy), GuardianInvitation.DisplayNameOf(invitation.Dependant),
+      OutgoingMail.Send(App.Setting<GuardianshipSetup>().Mails.Invitation(invitation, GuardianInvitation.DisplayNameOf(invitation.InvitedBy), GuardianInvitation.DisplayNameOf(invitation.Dependant),
                                                                  Accounts.Link("/family")),
                "guardian-invitation-" + invitation.Id.ToString("N"));
       goto Sent;
