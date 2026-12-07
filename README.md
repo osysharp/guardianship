@@ -17,7 +17,7 @@ books, signs and answers for someone else.
   themself, each answer kept with the exact words it answered; new words ask everyone again.
 - **Emergency contacts and collection** — who to call, in order, and who may collect the child; read by staff on site
   with the care notes.
-- **One policy for your own rules** — `ActsForDependant(person)` (and `KeptInformedOf(person)` for read-only).
+- **One policy for your own rules** — `Guardianship.ActsForDependant(person)` (and `Guardianship.KeptInformedOf(person)` for read-only).
 
 | ![a parent's family page: her son, his care notes, guardians, emergency contacts and two consents to answer](docs/family.png) | ![staff look up a child: care notes, who may collect him, who to call, his consents](docs/family-lookup.png) |
 |---|---|
@@ -29,8 +29,8 @@ books, signs and answers for someone else.
 ```osy
 // app.osy
 use Osysharp.Identity@0;
-use Osysharp.UserAccounts@2;
-use Osysharp.Guardianship@0;
+use Osysharp.UserAccounts@3;
+use Osysharp.Guardianship@1;
 ```
 
 ```osy
@@ -49,7 +49,7 @@ entity LessonNote {
   [Required, MaxLength(400)] string Text;
   security {
     allow read when IsAuthenticated where Pupil == user;
-    allow read when LooksAfterSomeone where KeptInformedOf(Pupil);
+    allow read when Guardianship.LooksAfterSomeone where Guardianship.KeptInformedOf(Pupil);
   }
 }
 ```
@@ -59,15 +59,15 @@ The pages are served at `/family` (a parent's, a guardian's, and an adult's own 
 `FamilyLookup()` or `FamilyCard(…)` on pages of your own. Every colour and size comes from the theme, so a look re-skins
 them.
 
-From code: `AddDependant(name, bornOn)`, `InviteGuardian(child, address)`, `AcceptGuardianInvitation(i)`,
-`ChangeStanding(link, GuardianStanding.Informed, reason)`, `LinkGuardian(guardian, child)` (the desk),
-`SetBornOn(profile, date)`, `DeclareOfAge(profile)`, `HandOverAccount(child, address)`,
-`AnswerConsent(child, form, ConsentAnswer.Given)`, `HasConsent(child, "photos")`, `ReviseConsentForm(form, words)`,
-`EmergencyContactsOf(child)`, `MayCollectNames(child)`, `DependantsOf(guardian)`, `MeAndMyDependants()`.
+From code: `Guardianship.RegisterDependant(name, bornOn)`, `GuardianInvitation.Send(child, address)`, `i.Accept()`,
+`link.ChangeStanding(GuardianStanding.Informed, reason)`, `Guardianship.Link(guardian, child)` (the desk),
+`profile.SetBornOn(date)`, `profile.DeclareOfAge()`, `DependantProfile.HandOverAccount(child, address)`,
+`Consent.Record(child, form, ConsentAnswer.Given)`, `ConsentForm.HasConsent(child, "photos")`, `form.Revise(words)`,
+`Family.EmergencyContactsOf(child)`, `Family.MayCollectNames(child)`, `Family.DependantsOf(guardian)`, `Family.MeAndMyDependants()`.
 The app hears `GuardianLinked`, `GuardianStandingChanged`, `GuardianInvited`, `ConsentAnswered` and `DependantCameOfAge`.
 
 Booking for a child is one line with Osysharp.ClassBookings:
-`policy BooksFor(Principal person) => person == user || ActsForDependant(person);`.
+`policy BooksFor(Principal person) => person == user || Guardianship.ActsForDependant(person);`.
 
 ## Personal data
 
@@ -102,9 +102,9 @@ using Osysharp.Guardianship;
 [Test]
 void the_birthday_counts_on_the_day_itself() {
   var born = new DateOnly(2010, 6, 15);
-  Assert.Equal(14, AgeAt(born, new DateOnly(2025, 6, 14)));
-  Assert.Equal(15, AgeAt(born, new DateOnly(2025, 6, 15)));
-  Assert.Equal(15, AgeAt(born, new DateOnly(2026, 1, 31)));
+  Assert.Equal(14, DependantProfile.AgeAt(born, new DateOnly(2025, 6, 14)));
+  Assert.Equal(15, DependantProfile.AgeAt(born, new DateOnly(2025, 6, 15)));
+  Assert.Equal(15, DependantProfile.AgeAt(born, new DateOnly(2026, 1, 31)));
 }
 ```
 
@@ -118,15 +118,15 @@ using Osysharp.Guardianship;
 [Test(LeoAtSchool)]
 void a_parent_gives_consent_for_her_child_and_the_answer_keeps_its_words() {
   runas (Ana) {
-    Assert.Equal(2, ConsentsOwed(Leo).Count);
-    var c = AnswerConsent(Leo, Form("photos"), ConsentAnswer.Given);
+    Assert.Equal(2, ConsentForm.OwedBy(Leo).Count);
+    var c = Consent.Record(Leo, Form("photos"), ConsentAnswer.Given);
     Assert.Equal("Ana", c.AnsweredBy.DisplayName);
     Assert.Contains("photos of your child", c.Wording);
-    Assert.True(HasConsent(Leo, "photos"));
-    Assert.False(HasConsent(Leo, "first-aid"));
-    Assert.Equal(1, ConsentsOwed(Leo).Count);
+    Assert.True(ConsentForm.HasConsent(Leo, "photos"));
+    Assert.False(ConsentForm.HasConsent(Leo, "first-aid"));
+    Assert.Equal(1, ConsentForm.OwedBy(Leo).Count);
   }
-  runas (Tom) { Assert.True(HasConsent(Leo, "photos")); }
+  runas (Tom) { Assert.True(ConsentForm.HasConsent(Leo, "photos")); }
   Assert.Equal(1, HeardCount("consent photos Given"));
 }
 ```
@@ -141,10 +141,10 @@ using Osysharp.Guardianship;
 [Test(LeoAtSchool)]
 void a_teacher_reads_who_to_call_and_who_may_collect_him() {
   runas (Tom) {
-    var contacts = EmergencyContactsOf(Leo);
+    var contacts = Family.EmergencyContactsOf(Leo);
     Assert.Equal(2, contacts.Count);
     Assert.Equal("Grandma Rut", contacts[0].Name);
-    var collect = MayCollectNames(Leo);
+    var collect = Family.MayCollectNames(Leo);
     Assert.Equal(2, collect.Count);
     Assert.Equal("Ana", collect[0]);
     Assert.Equal("Grandma Rut", collect[1]);

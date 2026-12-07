@@ -1,0 +1,242 @@
+# restructure.plan — Osysharp.Guardianship
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 78 declarations: 42 given a home (11 as instance members, 2 beside their type), 0 tied, 0 with no home, 36 stay.
+# names: 15 renamed, 0 need a name, 25 keep theirs.
+
+## dependents — 5 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../class-bookings/tests                 app
+../incident-reports-guardianship        package
+../incident-reports-guardianship/tests  app
+../privacy-guardianship                 package
+../privacy-guardianship/tests           app
+
+## docs — 2 pages read, 5 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/security/guardianship-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:50
+# left untouched, does not parse as Osy#: README.md:30
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Docs/reference/security/guardianship-kit.md:14: AddDependant
+# ../../Docs/reference/security/guardianship-kit.md:14: LinkGuardian
+# ../../Docs/reference/security/guardianship-kit.md:15: AcceptGuardianInvitation
+# ../../Docs/reference/security/guardianship-kit.md:15: ChangeStanding
+# ../../Docs/reference/security/guardianship-kit.md:15: InviteGuardian
+# ../../Docs/reference/security/guardianship-kit.md:17: AnswerConsent
+# ../../Docs/reference/security/guardianship-kit.md:17: HasConsent
+# ../../Docs/reference/security/guardianship-kit.md:18: HandOverAccount
+# ../../Docs/reference/security/guardianship-kit.md:18: MayCollectNames
+
+## homes — name, kind, home, as; why; how many references name it
+AcceptGuardianInvitation    function  -> GuardianInvitation  instance (invitation) # first parameter · 13 references in 4 files
+AddDependant                function  -> Guardianship        static              # returns its type · 7 references in 5 files
+AgeAt                       function  -> DependantProfile    static              # pinned · 7 references in 3 files
+AnswerConsent               function  -> Consent             static              # named in Consent's security · 10 references in 3 files
+ChangeStanding              function  -> Guardianship        instance (link)     # named in Guardianship's security · 14 references in 6 files
+ComeOfAge                   function  -> DependantProfile    instance (profile)  # first parameter · 3 references in 2 files
+ComesOfAgeOn                function  -> DependantProfile    static              # names it most · no references
+ConsentsOwed                function  -> ConsentForm         static              # returns its type · 3 references in 1 file
+DeclareOfAge                function  -> DependantProfile    instance (profile)  # first parameter · 2 references in 1 file
+DeclineGuardianInvitation   function  -> GuardianInvitation  instance (invitation) # named in GuardianInvitation's security · 3 references in 3 files
+DependantsOf                function  -> Family              static              # pinned · 2 references in 2 files
+DescribeFamilyMember        function  -> Family              static              # pinned · 3 references in 1 file
+DisplayNameOf               function  -> GuardianInvitation  static              # its users · 2 references in 1 file
+EmergencyContactsOf         function  -> Family              static              # pinned · 6 references in 3 files
+FamiliesFor                 function  -> Family              static              # pinned · 1 reference in 1 file
+GuardiansOf                 function  -> Family              static              # pinned · 7 references in 4 files
+HandOverAccount             function  -> DependantProfile    static              # pinned · 2 references in 1 file
+HasConsent                  function  -> ConsentForm         static              # names it most · 9 references in 1 file
+InviteGuardian              function  -> GuardianInvitation  static              # named in GuardianInvitation's security · 16 references in 3 files
+IsGuardianOf                function  -> Family              static              # pinned · 3 references in 2 files
+IsMinor                     function  -> DependantProfile    static              # names it most · 9 references in 8 files
+KeepProfile                 function  -> DependantProfile    static              # named in DependantProfile's security · 1 reference in 1 file
+LatestConsent               function  -> Family              static              # pinned · 3 references in 2 files
+LinkGuardian                function  -> Guardianship        static              # named in Guardianship's security · 11 references in 2 files
+MajorityOn                  function  -> DependantProfile    static              # pinned · 5 references in 3 files
+MayAnswerFor                function  -> Consent             static              # pinned · 1 reference in 1 file
+MayChangeStanding           function  -> Guardianship        instance (link)     # first parameter · 1 reference in 1 file
+MayCollectNames             function  -> Family              static              # pinned · 3 references in 2 files
+MayInviteFor                function  -> GuardianInvitation  static              # pinned · 1 reference in 1 file
+MeAndMyDependants           function  -> Family              static              # pinned · 1 reference in 1 file
+MyFamily                    function  -> Family              static              # pinned · 1 reference in 1 file
+MyGuardianInvitations       function  -> GuardianInvitation  static              # returns its type · 12 references in 2 files
+MyGuardians                 function  -> Family              static              # pinned · 1 reference in 1 file
+NeedsGuardian               function  -> DependantProfile    static              # pinned · 5 references in 4 files
+OpenFor                     function  -> GuardianInvitation  instance (invitation) # first parameter · 2 references in 1 file
+PersonById                  function  -> Family              static              # pinned · 3 references in 1 file
+ReviseConsentForm           function  -> ConsentForm         instance (form)     # named in ConsentForm's security · 3 references in 2 files
+SetBornOn                   function  -> DependantProfile    instance (profile)  # named in DependantProfile's security · 4 references in 2 files
+UntilMajority               function  -> DependantProfile    instance (profile)  # first parameter · 1 reference in 1 file
+WithdrawGuardianInvitation  function  -> GuardianInvitation  instance (invitation) # named in GuardianInvitation's security · 2 references in 2 files
+
+## beside — a workflow stays its own type, in its tracked entity's file
+ComingOfAge                 workflow  -> DependantProfile    # it tracks DependantProfile; a workflow stays its own type
+GuardianInvitationMailing   workflow  -> GuardianInvitation  # it tracks GuardianInvitation; a workflow stays its own type
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+ConsentForm                 entity    -> model/ConsentForm.osy   # from model/Consents.osy
+ConsentAnswer               enum      -> model/ConsentAnswer.osy # from model/Consents.osy
+Consent                     entity    -> model/Consent.osy       # from model/Consents.osy
+ConsentAnswered             class     -> model/ConsentAnswered.osy # from model/Consents.osy
+EmergencyContact            entity    -> model/EmergencyContact.osy # from model/Contacts.osy
+AgeStage                    enum      -> model/AgeStage.osy      # from model/Dependants.osy
+DependantProfile            entity    -> model/DependantProfile.osy # from model/Dependants.osy
+DependantCameOfAge          class     -> model/DependantCameOfAge.osy # from model/Dependants.osy
+ComingOfAge                 workflow  -> model/DependantProfile.osy # from model/Dependants.osy
+FamilyLookup                component -> model/FamilyLookup.osy  # from model/Desk.ui.osy
+GuardianLine                class     -> model/GuardianLine.osy  # from model/Family.osy
+ContactLine                 class     -> model/ContactLine.osy   # from model/Family.osy
+ConsentLine                 class     -> model/ConsentLine.osy   # from model/Family.osy
+FamilyMember                class     -> model/FamilyMember.osy  # from model/Family.osy
+FamilyScreen                component -> model/FamilyScreen.osy  # from model/Family.ui.osy
+FamilyCard                  component -> model/FamilyCard.osy    # from model/Family.ui.osy
+GuardianshipSetup           class     -> model/GuardianshipSetup.osy # from model/Guardianship.osy
+GuardianRelationship        enum      -> model/GuardianRelationship.osy # from model/Guardianship.osy
+GuardianStanding            enum      -> model/GuardianStanding.osy # from model/Guardianship.osy
+GuardianLinked              class     -> model/GuardianLinked.osy # from model/Guardianship.osy
+GuardianStandingChanged     class     -> model/GuardianStandingChanged.osy # from model/Guardianship.osy
+GuardianInvitationState     enum      -> model/GuardianInvitationState.osy # from model/Invitations.osy
+GuardianInvitation          entity    -> model/GuardianInvitation.osy # from model/Invitations.osy
+GuardianInvitationMail      enum      -> model/GuardianInvitationMail.osy # from model/Invitations.osy
+GuardianInvited             class     -> model/GuardianInvited.osy # from model/Invitations.osy
+GuardianshipMails           class     -> model/GuardianshipMails.osy # from model/Invitations.osy
+GuardianInvitationMailing   workflow  -> model/GuardianInvitation.osy # from model/Invitations.osy
+FamilyPage                  component -> model/FamilyPage.osy    # from model/Pages.osy
+FamilyLookupPage            component -> model/FamilyLookupPage.osy # from model/Pages.osy
+
+## stays
+ActsForDependant            policy    # already a member
+ActsForSomeone              policy    # already a member
+AgeStage                    enum      # an enum keeps its name and place (it may type a stored field)
+Consent                     entity    # a type of its own
+ConsentAnswer               enum      # an enum keeps its name and place (it may type a stored field)
+ConsentAnswered             class     # its full name is a stored key — every event raised keeps `Osysharp.Guardianship.ConsentAnswered`, and its webhook name is made from it — and no migration line renames one
+ConsentForm                 entity    # a type of its own
+ConsentLine                 class     # kept a type of its own: your `keep` line
+ContactLine                 class     # kept a type of its own: your `keep` line
+DependantCameOfAge          class     # its full name is a stored key — every event raised keeps `Osysharp.Guardianship.DependantCameOfAge`, and its webhook name is made from it — and no migration line renames one
+DependantProfile            entity    # a type of its own
+EmergencyContact            entity    # a type of its own
+Family                      class     # a class with behaviour stays its own type
+FamilyCard                  component # a type of its own
+FamilyLookup                component # a type of its own
+FamilyLookupPage            component # a type of its own
+FamilyMember                class     # kept a type of its own: your `keep` line
+FamilyPage                  component # a type of its own
+FamilyScreen                component # a type of its own
+GuardianInvitation          entity    # a type of its own
+GuardianInvitationMail      enum      # an enum keeps its name and place (it may type a stored field)
+GuardianInvitationState     enum      # an enum keeps its name and place (it may type a stored field)
+GuardianInvited             class     # its full name is a stored key — every event raised keeps `Osysharp.Guardianship.GuardianInvited`, and its webhook name is made from it — and no migration line renames one
+GuardianLine                class     # kept a type of its own: your `keep` line
+GuardianLinked              class     # its full name is a stored key — every event raised keeps `Osysharp.Guardianship.GuardianLinked`, and its webhook name is made from it — and no migration line renames one
+GuardianRelationship        enum      # an enum keeps its name and place (it may type a stored field)
+GuardianStanding            enum      # an enum keeps its name and place (it may type a stored field)
+GuardianStandingChanged     class     # its full name is a stored key — every event raised keeps `Osysharp.Guardianship.GuardianStandingChanged`, and its webhook name is made from it — and no migration line renames one
+Guardianship                entity    # a type of its own
+GuardianshipMails           class     # a class with behaviour stays its own type
+GuardianshipSetup           class     # its full name is a stored key — `Osysharp.Guardianship.GuardianshipSetup.<Field>` keys the organization's policy rules and their exceptions — and no migration line renames one
+KeptInformedOf              policy    # already a member
+LooksAfterSomeone           policy    # already a member
+ManagesGuardianships        policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+MayLinkAsGuardian           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+SeesFamilies                policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+DescribeFamilyMember
+DisplayNameOf
+MayAnswerFor
+MayChangeStanding
+MayInviteFor
+OpenFor
+UntilMajority
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin AgeAt -> DependantProfile
+pin DependantsOf -> Family
+pin DescribeFamilyMember -> Family
+pin EmergencyContactsOf -> Family
+pin FamiliesFor -> Family
+pin GuardiansOf -> Family
+pin HandOverAccount -> DependantProfile
+pin IsGuardianOf -> Family
+pin LatestConsent -> Family
+pin MajorityOn -> DependantProfile
+pin MayAnswerFor -> Consent
+pin MayCollectNames -> Family
+pin MayInviteFor -> GuardianInvitation
+pin MeAndMyDependants -> Family
+pin MyFamily -> Family
+pin MyGuardians -> Family
+pin NeedsGuardian -> DependantProfile
+pin PersonById -> Family
+keep ConsentLine
+keep ContactLine
+keep FamilyMember
+keep GuardianLine
+internal DescribeFamilyMember
+internal DisplayNameOf
+internal IsGuardianOf
+private MayAnswerFor
+private MayChangeStanding
+private MayInviteFor
+private OpenFor
+internal UntilMajority
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+AcceptGuardianInvitation    invitation.AcceptGuardianInvitation       invitation.Accept                         # needs a name: one word (candidate `Accept`); yours
+AddDependant                Guardianship.AddDependant                 Guardianship.RegisterDependant            # yours
+AgeAt                       DependantProfile.AgeAt                    DependantProfile.AgeAt
+AnswerConsent               Consent.AnswerConsent                     Consent.Record                            # needs a name: the name of a field of its home (`Answer`); yours
+ChangeStanding              link.ChangeStanding                       link.ChangeStanding
+ComeOfAge                   profile.ComeOfAge                         profile.ComeOfAge
+ComesOfAgeOn                DependantProfile.ComesOfAgeOn             DependantProfile.ComesOfAgeOn
+ConsentsOwed                ConsentForm.ConsentsOwed                  ConsentForm.OwedBy                        # yours
+DeclareOfAge                profile.DeclareOfAge                      profile.DeclareOfAge
+DeclineGuardianInvitation   invitation.DeclineGuardianInvitation      invitation.Decline                        # needs a name: one word (candidate `Decline`); yours
+DependantsOf                Family.DependantsOf                       Family.DependantsOf
+DescribeFamilyMember        Family.DescribeMember                     Family.Describe                           # yours
+DisplayNameOf               GuardianInvitation.DisplayNameOf          GuardianInvitation.DisplayNameOf
+EmergencyContactsOf         Family.EmergencyContactsOf                Family.EmergencyContactsOf
+FamiliesFor                 Family.FamiliesFor                        Family.Find                               # needs a name: a lone preposition (`For`); yours
+GuardiansOf                 Family.GuardiansOf                        Family.GuardiansOf
+HandOverAccount             DependantProfile.HandOverAccount          DependantProfile.HandOverAccount
+HasConsent                  ConsentForm.HasConsent                    ConsentForm.HasConsent
+InviteGuardian              GuardianInvitation.InviteGuardian         GuardianInvitation.Send                   # yours
+IsGuardianOf                Family.IsGuardianOf                       Family.IsGuardianOf
+IsMinor                     DependantProfile.IsMinor                  DependantProfile.IsMinor
+KeepProfile                 DependantProfile.KeepProfile              DependantProfile.Keep                     # yours
+LatestConsent               Family.LatestConsent                      Family.LatestConsent
+LinkGuardian                Guardianship.LinkGuardian                 Guardianship.Link                         # yours
+MajorityOn                  DependantProfile.MajorityOn               DependantProfile.MajorityOn
+MayAnswerFor                Consent.MayAnswerFor                      Consent.MayAnswerFor
+MayChangeStanding           link.MayChangeStanding                    link.MayChangeStanding
+MayCollectNames             Family.MayCollectNames                    Family.MayCollectNames
+MayInviteFor                GuardianInvitation.MayInviteFor           GuardianInvitation.MayInviteFor
+MeAndMyDependants           Family.MeAndMyDependants                  Family.MeAndMyDependants
+MyFamily                    Family.MyFamily                           Family.Mine                               # needs a name: one word (candidate `My`); yours
+MyGuardianInvitations       GuardianInvitation.MyGuardianInvitations  GuardianInvitation.Mine                   # needs a name: one word (candidate `My`); yours
+MyGuardians                 Family.MyGuardians                        Family.MyGuardians
+NeedsGuardian               DependantProfile.NeedsGuardian            DependantProfile.NeedsGuardian
+OpenFor                     invitation.OpenFor                        invitation.OpenFor
+PersonById                  Family.PersonById                         Family.PersonWithId                       # yours
+ReviseConsentForm           form.ReviseConsentForm                    form.Revise                               # needs a name: one word (candidate `Revise`); yours
+SetBornOn                   profile.SetBornOn                         profile.SetBornOn
+UntilMajority               profile.UntilMajority                     profile.UntilMajority
+WithdrawGuardianInvitation  invitation.WithdrawGuardianInvitation     invitation.Withdraw                       # needs a name: one word (candidate `Withdraw`); yours

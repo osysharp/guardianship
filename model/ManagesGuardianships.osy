@@ -1,0 +1,7 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+/// THE SEAM — who looks after every link: makes and corrects any of them, ends any of them, declares somebody of age,
+/// and manages the consent forms. Nobody, until the app says: `policy ManagesGuardianships => IsDesk;`.
+virtual policy ManagesGuardianships => false;

@@ -1,0 +1,8 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+/// THE SEAM — staff who need to know, on site, who looks after a person and how to reach them: they read the links, the
+/// emergency contacts, the people who may collect them, the care notes and the consents. Whoever manages guardianships,
+/// until the app widens it: `policy SeesFamilies => ManagesGuardianships || IsInstructor;`.
+virtual policy SeesFamilies => ManagesGuardianships;

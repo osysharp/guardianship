@@ -6,10 +6,10 @@ using Osysharp.Guardianship;
 [Test(LeoAtSchool)]
 void a_teacher_reads_who_to_call_and_who_may_collect_him() {
   runas (Tom) {
-    var contacts = EmergencyContactsOf(Leo);
+    var contacts = Family.EmergencyContactsOf(Leo);
     Assert.Equal(2, contacts.Count);
     Assert.Equal("Grandma Rut", contacts[0].Name);
-    var collect = MayCollectNames(Leo);
+    var collect = Family.MayCollectNames(Leo);
     Assert.Equal(2, collect.Count);
     Assert.Equal("Ana", collect[0]);
     Assert.Equal("Grandma Rut", collect[1]);
@@ -24,7 +24,7 @@ void his_parent_keeps_them_and_a_teacher_does_not() {
     var kai = EmergencyContact.Single(c => c.Name == "Neighbour Kai");
     kai.Phone = "+46 70 765 43 22";
     UnitOfWork.Commit();
-    Assert.Equal(3, EmergencyContactsOf(Leo).Count);
+    Assert.Equal(3, Family.EmergencyContactsOf(Leo).Count);
   }
   runas (Tom) {
     Assert.Denied(() => { EmergencyContact.Single(c => c.Name == "Neighbour Kai").Phone = "0"; UnitOfWork.Commit(); });
@@ -38,15 +38,15 @@ void a_stranger_neither_reads_nor_adds_them() {
     Assert.Equal(0, EmergencyContact.Count());
     Assert.Denied(() => { new EmergencyContact { Person = Leo, Name = "Sid", Phone = "1", MayCollect = true }; UnitOfWork.Commit(); });
   }
-  runas (Leo) { Assert.Equal(2, EmergencyContactsOf(Leo).Count); }
+  runas (Leo) { Assert.Equal(2, Family.EmergencyContactsOf(Leo).Count); }
 }
 
 [Test(LeoAtSchool)]
 void a_parent_who_stepped_back_reads_them_and_changes_nothing() {
-  runas (Ana) { ChangeStanding(LinkOf("Ana", "Leo"), GuardianStanding.Informed); }
+  runas (Ana) { LinkOf("Ana", "Leo").ChangeStanding(GuardianStanding.Informed); }
   runas (Ana) {
-    Assert.Equal(2, EmergencyContactsOf(Leo).Count);
+    Assert.Equal(2, Family.EmergencyContactsOf(Leo).Count);
     Assert.Denied(() => { EmergencyContact.Single(c => c.Name == "Neighbour Kai").Phone = "0"; UnitOfWork.Commit(); });
-    Assert.Equal(0, MayCollectNames(Leo).Count(n => n == "Ana"));
+    Assert.Equal(0, Family.MayCollectNames(Leo).Count(n => n == "Ana"));
   }
 }

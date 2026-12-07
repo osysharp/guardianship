@@ -1,0 +1,30 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+// Who to call when something happens, and who may collect a person — kept by the person or their guardians, read by
+// staff on site.
+
+/// Somebody to call about a person in an emergency — and, when `MayCollect`, somebody staff may hand a child over to.
+/// Kept by the person themself, by a guardian who acts for them, or by the desk; read by those and by `SeesFamilies`.
+public entity EmergencyContact {
+  [Required, Immutable] Principal Person;
+  [Required("Give the contact's name."), Classification(Personal.Contact), MaxLength(160)] string Name;
+  [Required("Give a number to call."), Classification(Personal.Contact), MaxLength(40)] string Phone;
+  /// Who they are to the person — "Grandmother", "Neighbour".
+  [MaxLength(80)] string? Relationship;
+  /// The order to call them in: 1 first.
+  [Min(1)] int Priority = 1;
+  /// Staff may hand the person over to them at the end of a session.
+  bool MayCollect = false;
+
+  security {
+    allow read when IsAuthenticated where Person == user;
+    allow read when Guardianship.LooksAfterSomeone where Guardianship.KeptInformedOf(Person);
+    allow read when SeesFamilies;
+    allow create, update, delete when IsAuthenticated where Person == user;
+    allow create, update, delete when Guardianship.ActsForSomeone where Guardianship.ActsForDependant(Person);
+    allow create, update, delete when ManagesGuardianships;
+    deny update Person;
+  }
+}

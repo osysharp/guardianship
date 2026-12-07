@@ -1,0 +1,5 @@
+namespace Osysharp.Guardianship;
+
+/// An invitation was sent — its mail goes out at once; an app that also texts or notifies hears this.
+[Event("Guardian invited")]
+public sealed class GuardianInvited { public GuardianInvitation Invitation; }

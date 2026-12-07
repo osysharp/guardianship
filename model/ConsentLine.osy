@@ -1,0 +1,12 @@
+namespace Osysharp.Guardianship;
+
+/// One consent form and where the person stands on it.
+public class ConsentLine {
+  public Guid FormId;
+  public string Title = "";
+  public string Wording = "";
+  /// Given, Refused or Withdrawn — or "" when the current words have no answer yet.
+  public string Answer = "";
+  public string AnsweredBy = "";
+  public DateTime? At;
+}

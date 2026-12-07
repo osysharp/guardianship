@@ -1,12 +1,12 @@
-// The family page: the people you look after — their guardians, emergency contacts, consents and care notes — adding a
-// child, inviting someone, answering an invitation, and (once you decide for yourself) who looks after you.
-//
-// ⚑ EVERY LOOK TOKEN COMES FROM THE THEME: no colour, size or font is written here, so a look (`kits/look-*`) re-skins it.
-
 namespace Osysharp.Guardianship;
 
 using Osysharp.Identity;
 using Osysharp.Ui;
+
+// The family page: the people you look after — their guardians, emergency contacts, consents and care notes — adding a
+// child, inviting someone, answering an invitation, and (once you decide for yourself) who looks after you.
+//
+// ⚑ EVERY LOOK TOKEN COMES FROM THE THEME: no colour, size or font is written here, so a look kit re-skins it.
 
 /// The family page. In a test: `Ui.Click("Add a child")`, `Ui.Fill("Name", "Noor")`, `Ui.Fill("Date of birth",
 /// "2019-04-02")`, `Ui.Click("Add them")` — or, on a child's card, `Ui.Click("Add a contact", within: "Leo")`,
@@ -45,10 +45,10 @@ public component FamilyScreen() {
   on mount { Load(); }
 
   action Load() {
-    family = MyFamily();
-    mine = MyGuardians();
-    invitations = MyGuardianInvitations();
-    decidesForSelf = !IsMinor(CurrentPrincipal());
+    family = Family.Mine();
+    mine = Family.MyGuardians();
+    invitations = GuardianInvitation.Mine();
+    decidesForSelf = !DependantProfile.IsMinor(CurrentPrincipal());
   }
 
   action StartAdd() { adding = true; childName = ""; childBorn = null; childNotes = ""; addProblem = ""; }
@@ -56,7 +56,7 @@ public component FamilyScreen() {
   action Add() {
     addProblem = "";
     try {
-      var link = AddDependant(childName, childBorn, careNotes: childNotes);
+      var link = Guardianship.RegisterDependant(childName, childBorn, careNotes: childNotes);
       notice = link.Dependant.DisplayName + " is added. You act for them.";
       adding = false;
       Load();
@@ -71,8 +71,8 @@ public component FamilyScreen() {
   action SaveContact() {
     contactProblem = "";
     try {
-      var person = PersonById(contactFor);
-      var next = EmergencyContactsOf(person).Count + 1;
+      var person = Family.PersonWithId(contactFor);
+      var next = Family.EmergencyContactsOf(person).Count + 1;
       new EmergencyContact {
         Person = person, Name = contactName.Trim(), Phone = contactPhone.Trim(),
         Relationship = contactRelationship.Trim() == "" ? null : contactRelationship.Trim(), Priority = next, MayCollect = contactCollects,
@@ -98,7 +98,7 @@ public component FamilyScreen() {
   action Invite() {
     inviteProblem = "";
     try {
-      var sent = InviteGuardian(PersonById(inviteFor), inviteAddress,
+      var sent = GuardianInvitation.Send(Family.PersonWithId(inviteFor), inviteAddress,
                                 standing: inviteInformedOnly ? GuardianStanding.Informed : GuardianStanding.Acting);
       notice = "Invitation sent to " + sent.Email + ".";
       inviteFor = Guid.Empty;
@@ -108,25 +108,25 @@ public component FamilyScreen() {
 
   action Answer(FamilyMember m, ConsentLine c, ConsentAnswer answer) {
     try {
-      AnswerConsent(PersonById(m.PersonId), ConsentForm.Single(f => f.Id == c.FormId), answer);
+      Consent.Record(Family.PersonWithId(m.PersonId), ConsentForm.Single(f => f.Id == c.FormId), answer);
       Load();
     } catch (Exception ex) { notice = ex.Message; }
   }
 
   action Accept(GuardianInvitation i) {
     try {
-      var link = AcceptGuardianInvitation(i);
+      var link = i.Accept();
       notice = "You now look after " + link.Dependant.DisplayName + ".";
       Load();
     } catch (Exception ex) { notice = ex.Message; }
   }
   action Decline(GuardianInvitation i) {
-    try { DeclineGuardianInvitation(i); Load(); } catch (Exception ex) { notice = ex.Message; }
+    try { i.Decline(); Load(); } catch (Exception ex) { notice = ex.Message; }
   }
 
   action Change(GuardianLine g, GuardianStanding standing) {
     try {
-      ChangeStanding(Guardianship.Single(x => x.Id == g.LinkId), standing);
+      Guardianship.Single(x => x.Id == g.LinkId).ChangeStanding(standing);
       notice = standing == GuardianStanding.Ended ? g.Name + " no longer looks after you." : g.Name + " is kept informed from now on.";
       Load();
     } catch (Exception ex) { notice = ex.Message; }
@@ -136,7 +136,7 @@ public component FamilyScreen() {
   action StepBack() {
     try {
       var me = CurrentPrincipal();
-      ChangeStanding(Guardianship.Single(x => x.Guardian == me && x.Dependant.Id == steppingBack), GuardianStanding.Informed, "Stepped back");
+      Guardianship.Single(x => x.Guardian == me && x.Dependant.Id == steppingBack).ChangeStanding(GuardianStanding.Informed, "Stepped back");
       notice = "You are kept informed about " + steppingBackName + " from now on.";
       steppingBack = Guid.Empty;
       Load();
@@ -254,81 +254,6 @@ public component FamilyScreen() {
         Row(gap: 2, justify: Justify.End) {
           Button("Cancel", onPress: StopInvite, tone: Tone.Ghost);
           Button("Send the invitation", onPress: Invite, tone: Tone.Primary);
-        }
-      }
-    }
-  }
-}
-
-/// One person you look after, on the family page.
-[Composable]
-public component FamilyCard(FamilyMember m, Action onContact, Action onInvite, Action onStepBack,
-                            Action<ContactLine> onRemoveContact, Action<FamilyMember, ConsentLine, ConsentAnswer> onAnswer) {
-  render {
-    Card(title: m.Name, subtitle: m.Facts) {
-      Stack(gap: 5, label: m.Name) {
-        Row(gap: 2, wrap: Wrapping.Wrap) {
-          Badge(m.YouAct ? "You act for them" : "You are kept informed", tone: m.YouAct ? Tone.Primary : Tone.Default);
-          if (m.ConsentsOwed > 0) { Badge(m.ConsentsOwed == 1 ? "1 consent to answer" : $"{m.ConsentsOwed} consents to answer", tone: Tone.Warning); }
-        }
-        if (m.CareNotes != "") {
-          Stack(gap: 1) {
-            SectionLabel("Care notes");
-            Text(m.CareNotes);
-          }
-        }
-        Stack(gap: 1) {
-          SectionLabel("Looked after by");
-          foreach (var g in m.Guardians) {
-            Row(gap: 2, align: Align.Center, wrap: Wrapping.Wrap) {
-              Text(g.You ? g.Name + " (you)" : g.Name, fontWeight: FontWeight.Medium);
-              Text(g.Relationship, fontSize: FontSize.Label, color: Colors.TextSecondary);
-              Badge(g.Standing.Label, tone: g.Standing == GuardianStanding.Acting ? Tone.Primary : Tone.Default);
-            }
-          }
-        }
-        Stack(gap: 1, role: UiRole.List, label: "Emergency contacts for " + m.Name) {
-          SectionLabel("Emergency contacts");
-          if (m.Contacts.Count == 0) { Hint("No emergency contacts yet."); }
-          foreach (var c in m.Contacts) {
-            Row(gap: 3, align: Align.Center, py: 2, borderBW: 1, border: Colors.Border, wrap: Wrapping.Wrap, role: UiRole.ListItem, label: c.Name) {
-              Stack(gap: 0, grow: 1, minW: "0") {
-                Text(c.Name, fontWeight: FontWeight.Medium);
-                Text(c.Relationship == "" ? c.Phone : c.Relationship + " · " + c.Phone, fontSize: FontSize.Label, color: Colors.TextSecondary);
-              }
-              if (c.MayCollect) { Badge("May collect", tone: Tone.Success); }
-              if (m.YouAct) { Button("Remove", onPress: () => onRemoveContact(c), tone: Tone.Ghost, size: Size.Sm, announceAs: "Remove " + c.Name); }
-            }
-          }
-        }
-        if (m.Consents.Count > 0) {
-          Stack(gap: 1, role: UiRole.List, label: "Consents for " + m.Name) {
-            SectionLabel("Consents");
-            foreach (var c in m.Consents) {
-              Stack(gap: 2, py: 2, borderBW: 1, border: Colors.Border, role: UiRole.ListItem, label: c.Title) {
-                Row(gap: 2, align: Align.Center, justify: Justify.Between, wrap: Wrapping.Wrap) {
-                  Text(c.Title, fontWeight: FontWeight.Medium);
-                  if (c.Answer == "") { Badge("Not answered", tone: Tone.Warning); }
-                  else { Badge(c.Answer + " by " + c.AnsweredBy, tone: c.Answer == "Given" ? Tone.Success : Tone.Default); }
-                }
-                Text(c.Wording, fontSize: FontSize.Label, color: Colors.TextSecondary);
-                if (m.YouAct) {
-                  Row(gap: 2) {
-                    if (c.Answer != "Given") { Button("Give consent", onPress: () => onAnswer(m, c, ConsentAnswer.Given), tone: Tone.Primary, size: Size.Sm); }
-                    if (c.Answer == "") { Button("Refuse", onPress: () => onAnswer(m, c, ConsentAnswer.Refused), tone: Tone.Ghost, size: Size.Sm); }
-                    if (c.Answer == "Given") { Button("Withdraw", onPress: () => onAnswer(m, c, ConsentAnswer.Withdrawn), tone: Tone.Ghost, size: Size.Sm); }
-                  }
-                }
-              }
-            }
-          }
-        }
-        if (m.YouAct) {
-          Row(gap: 2, wrap: Wrapping.Wrap) {
-            Button("Add a contact", onPress: onContact, tone: Tone.Default, size: Size.Sm);
-            Button("Invite someone", onPress: onInvite, tone: Tone.Default, size: Size.Sm);
-            Button("Step back", onPress: onStepBack, tone: Tone.Ghost, size: Size.Sm);
-          }
         }
       }
     }

@@ -1,0 +1,12 @@
+namespace Osysharp.Guardianship;
+
+// Inviting someone to look after a person: a second parent, a grandparent who collects on Tuesdays, a carer an adult
+// chooses. The invitation is for an ADDRESS, and only an account that has proven that address answers it.
+
+/// Where an invitation stands. ⚠ Appended, never inserted.
+public enum GuardianInvitationState {
+  [Label("Waiting for an answer")] Open,
+  [Label("Accepted")] Accepted,
+  [Label("Declined")] Declined,
+  [Label("Withdrawn")] Withdrawn,
+}

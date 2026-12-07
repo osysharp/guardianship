@@ -1,0 +1,11 @@
+namespace Osysharp.Guardianship;
+
+/// One emergency contact, as a page lists it.
+public class ContactLine {
+  public Guid Id;
+  public string Name = "";
+  public string Phone = "";
+  public string Relationship = "";
+  public int Priority;
+  public bool MayCollect;
+}

@@ -1,0 +1,5 @@
+namespace Osysharp.Guardianship;
+
+/// A consent was given, refused or withdrawn.
+[Event("Consent answered")]
+public sealed class ConsentAnswered { public Consent Consent; }

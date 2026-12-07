@@ -1,0 +1,4 @@
+namespace Osysharp.Guardianship;
+
+/// Where an invitation's mail stands. ⚠ Appended, never inserted.
+public enum GuardianInvitationMail { Sending, Sent }

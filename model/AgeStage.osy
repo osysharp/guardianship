@@ -1,0 +1,11 @@
+namespace Osysharp.Guardianship;
+
+// A person somebody looks after: their date of birth, what staff must know about them, the day they come of age —
+// and adding a child, whose account their guardian makes and later hands over.
+
+/// Where a person stands on their way to deciding for themself — tracked by `ComingOfAge`. ⚠ Appended, never inserted.
+public enum AgeStage {
+  /// Under age, or no date of birth known yet.
+  [Label("Under age")] Minor,
+  [Label("Of age")] OfAge,
+}

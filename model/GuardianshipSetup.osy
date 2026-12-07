@@ -1,0 +1,16 @@
+namespace Osysharp.Guardianship;
+
+/// How the app configures the kit: `app.Guardianship = new GuardianshipSetup { AgeOfMajority = 16 };`.
+[AppSetting("Guardianship")]
+public class GuardianshipSetup {
+  /// The age from which a person decides for themself. 18 unless the app says otherwise.
+  public int AgeOfMajority = 18;
+  /// What a guardian who acted for a child becomes on the day the child comes of age: `Ended` (the default — an adult's
+  /// affairs are their own), or `Informed` (the guardian still reads, and acts for them no longer). The person can end
+  /// it, or ask the guardian back, from then on.
+  public GuardianStanding AtMajority = GuardianStanding.Ended;
+  /// How long an invitation to become a guardian stays open.
+  public TimeSpan InvitationValidFor = TimeSpan.FromDays(14);
+  /// The mail an invitation sends — derive and override to write your own.
+  public GuardianshipMails Mails = new GuardianshipMails();
+}

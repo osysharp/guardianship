@@ -1,0 +1,9 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+/// THE SEAM — the app's own screening: may `guardian` come to act for `dependant` at all (a check the app keeps, a
+/// person it has barred)? Asked when a child is added and when an invitation is accepted. Whoever manages guardianships
+/// links past it. Everybody passes until the app says otherwise:
+/// `policy MayLinkAsGuardian(Principal guardian, Principal dependant) => !Barred.Any(b => b.Person == guardian);`.
+virtual policy MayLinkAsGuardian(Principal guardian, Principal dependant) => guardian != dependant;

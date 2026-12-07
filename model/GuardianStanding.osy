@@ -1,0 +1,11 @@
+namespace Osysharp.Guardianship;
+
+/// What a guardian may do. ⚠ Appended, never inserted.
+public enum GuardianStanding {
+  /// Books, answers and changes things for them — `Guardianship.ActsForDependant`.
+  [Label("Acts for them")] Acting,
+  /// Reads what is theirs and changes nothing — `Guardianship.KeptInformedOf`.
+  [Label("Kept informed")] Informed,
+  /// Neither. The link is kept as the record that it was.
+  [Label("Ended")] Ended,
+}

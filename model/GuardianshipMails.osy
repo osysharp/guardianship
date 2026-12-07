@@ -1,0 +1,17 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Mail;
+
+/// The mail an invitation sends. Derive and override to write your own; `link` opens the app's family page.
+public class GuardianshipMails {
+  public virtual MailMessage Invitation(GuardianInvitation invitation, string inviter, string dependant, string link) {
+    var what = invitation.Standing == GuardianStanding.Acting ? "look after" : "be kept informed about";
+    return new MailMessage {
+      To = [invitation.Email],
+      Subject = inviter + " invited you to " + what + " " + dependant,
+      Text = inviter + " invited you to " + what + " " + dependant + ".\n\n"
+           + "Sign in (or create an account) with this address, then open " + link + " to accept or decline.\n\n"
+           + "The invitation is open until " + invitation.ExpiresAt.ToString("d MMMM yyyy") + ". If you were not expecting it, ignore this mail.",
+    };
+  }
+}

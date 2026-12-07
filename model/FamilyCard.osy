@@ -1,0 +1,78 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Ui;
+
+/// One person you look after, on the family page.
+[Composable]
+public component FamilyCard(FamilyMember m, Action onContact, Action onInvite, Action onStepBack,
+                            Action<ContactLine> onRemoveContact, Action<FamilyMember, ConsentLine, ConsentAnswer> onAnswer) {
+  render {
+    Card(title: m.Name, subtitle: m.Facts) {
+      Stack(gap: 5, label: m.Name) {
+        Row(gap: 2, wrap: Wrapping.Wrap) {
+          Badge(m.YouAct ? "You act for them" : "You are kept informed", tone: m.YouAct ? Tone.Primary : Tone.Default);
+          if (m.ConsentsOwed > 0) { Badge(m.ConsentsOwed == 1 ? "1 consent to answer" : $"{m.ConsentsOwed} consents to answer", tone: Tone.Warning); }
+        }
+        if (m.CareNotes != "") {
+          Stack(gap: 1) {
+            SectionLabel("Care notes");
+            Text(m.CareNotes);
+          }
+        }
+        Stack(gap: 1) {
+          SectionLabel("Looked after by");
+          foreach (var g in m.Guardians) {
+            Row(gap: 2, align: Align.Center, wrap: Wrapping.Wrap) {
+              Text(g.You ? g.Name + " (you)" : g.Name, fontWeight: FontWeight.Medium);
+              Text(g.Relationship, fontSize: FontSize.Label, color: Colors.TextSecondary);
+              Badge(g.Standing.Label, tone: g.Standing == GuardianStanding.Acting ? Tone.Primary : Tone.Default);
+            }
+          }
+        }
+        Stack(gap: 1, role: UiRole.List, label: "Emergency contacts for " + m.Name) {
+          SectionLabel("Emergency contacts");
+          if (m.Contacts.Count == 0) { Hint("No emergency contacts yet."); }
+          foreach (var c in m.Contacts) {
+            Row(gap: 3, align: Align.Center, py: 2, borderBW: 1, border: Colors.Border, wrap: Wrapping.Wrap, role: UiRole.ListItem, label: c.Name) {
+              Stack(gap: 0, grow: 1, minW: "0") {
+                Text(c.Name, fontWeight: FontWeight.Medium);
+                Text(c.Relationship == "" ? c.Phone : c.Relationship + " · " + c.Phone, fontSize: FontSize.Label, color: Colors.TextSecondary);
+              }
+              if (c.MayCollect) { Badge("May collect", tone: Tone.Success); }
+              if (m.YouAct) { Button("Remove", onPress: () => onRemoveContact(c), tone: Tone.Ghost, size: Size.Sm, announceAs: "Remove " + c.Name); }
+            }
+          }
+        }
+        if (m.Consents.Count > 0) {
+          Stack(gap: 1, role: UiRole.List, label: "Consents for " + m.Name) {
+            SectionLabel("Consents");
+            foreach (var c in m.Consents) {
+              Stack(gap: 2, py: 2, borderBW: 1, border: Colors.Border, role: UiRole.ListItem, label: c.Title) {
+                Row(gap: 2, align: Align.Center, justify: Justify.Between, wrap: Wrapping.Wrap) {
+                  Text(c.Title, fontWeight: FontWeight.Medium);
+                  if (c.Answer == "") { Badge("Not answered", tone: Tone.Warning); }
+                  else { Badge(c.Answer + " by " + c.AnsweredBy, tone: c.Answer == "Given" ? Tone.Success : Tone.Default); }
+                }
+                Text(c.Wording, fontSize: FontSize.Label, color: Colors.TextSecondary);
+                if (m.YouAct) {
+                  Row(gap: 2) {
+                    if (c.Answer != "Given") { Button("Give consent", onPress: () => onAnswer(m, c, ConsentAnswer.Given), tone: Tone.Primary, size: Size.Sm); }
+                    if (c.Answer == "") { Button("Refuse", onPress: () => onAnswer(m, c, ConsentAnswer.Refused), tone: Tone.Ghost, size: Size.Sm); }
+                    if (c.Answer == "Given") { Button("Withdraw", onPress: () => onAnswer(m, c, ConsentAnswer.Withdrawn), tone: Tone.Ghost, size: Size.Sm); }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (m.YouAct) {
+          Row(gap: 2, wrap: Wrapping.Wrap) {
+            Button("Add a contact", onPress: onContact, tone: Tone.Default, size: Size.Sm);
+            Button("Invite someone", onPress: onInvite, tone: Tone.Default, size: Size.Sm);
+            Button("Step back", onPress: onStepBack, tone: Tone.Ghost, size: Size.Sm);
+          }
+        }
+      }
+    }
+  }
+}

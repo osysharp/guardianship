@@ -1,0 +1,11 @@
+namespace Osysharp.Guardianship;
+
+/// One person who looks after somebody, as a page lists them.
+public class GuardianLine {
+  public Guid LinkId;
+  public string Name = "";
+  public string Relationship = "";
+  public GuardianStanding Standing;
+  /// The caller is this guardian.
+  public bool You;
+}

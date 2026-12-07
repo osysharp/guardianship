@@ -1,0 +1,49 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+/// One answer, about one person, to one version of a form — kept as it was given, with its words and who gave it. A
+/// later answer replaces it for what counts; nothing is edited or removed.
+public entity Consent {
+  [Required, Immutable] Principal Person;
+  [Required, Immutable] ConsentForm Form;
+  [Immutable] int Version;
+  [Required, Immutable, MaxLength(8000)] string Wording;
+  [Immutable] ConsentAnswer Answer;
+  /// The person themself, or a guardian answering for them.
+  [Required, Immutable] Principal AnsweredBy;
+  [Immutable] DateTime AnsweredAt = DateTime.UtcNow;
+
+  security {
+    allow read when IsAuthenticated where Person == user || AnsweredBy == user;
+    allow read when Guardianship.LooksAfterSomeone where Guardianship.KeptInformedOf(Person);
+    allow read when SeesFamilies;
+    allow create when IsAuthenticated;
+    deny create except via Record;
+  }
+
+  /// May the caller answer for `person`? The person themself once they decide for themself; while they are a minor, a
+  /// guardian who acts for them, and only that guardian.
+  private static bool MayAnswerFor(Principal person) {
+    var me = CurrentPrincipal();
+    if (me == null) { return false; }
+    if (me.Id == person.Id) { return !DependantProfile.IsMinor(person); }
+    return Guardianship.ActsForDependant(person);
+  }
+
+  /// Answer a consent form for `person` — yourself, or someone you act for. Throws the sentence to show.
+  [Server, Authorize(IsAuthenticated)]
+  public static Consent Record(Principal person, ConsentForm form, ConsentAnswer answer) {
+    if (!MayAnswerFor(person)) {
+      if (person.Id == CurrentPrincipal().Id) { throw new NotAuthorized("A guardian answers this for you until you come of age."); }
+      throw new NotAuthorized("You can answer only for yourself or for someone you act for.");
+    }
+    if (!form.Active) { throw new ValidationException("This form is no longer asked."); }
+    var consent = new Consent {
+      Person = person, Form = form, Version = form.Version, Wording = form.Wording, Answer = answer, AnsweredBy = CurrentPrincipal(),
+    };
+    UnitOfWork.Commit();
+    Raise(new ConsentAnswered { Consent = consent });
+    return consent;
+  }
+}

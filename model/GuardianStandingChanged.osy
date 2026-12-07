@@ -1,0 +1,5 @@
+namespace Osysharp.Guardianship;
+
+/// A link changed standing — narrowed, ended, or (by the person themself, or the desk) restored.
+[Event("Guardian standing changed")]
+public sealed class GuardianStandingChanged { public Guardianship Guardianship; public GuardianStanding From; }

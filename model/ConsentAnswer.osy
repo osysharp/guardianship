@@ -1,0 +1,8 @@
+namespace Osysharp.Guardianship;
+
+/// An answer to a consent form. ⚠ Appended, never inserted.
+public enum ConsentAnswer {
+  [Label("Given")] Given,
+  [Label("Refused")] Refused,
+  [Label("Withdrawn")] Withdrawn,
+}

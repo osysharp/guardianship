@@ -1,0 +1,38 @@
+# Osysharp.Guardianship — changes
+
+## 1.0.0
+- Grouped into classes (`osy restructure`). Calls move:
+  - `AcceptGuardianInvitation(invitation)` → `invitation.Accept()`
+  - `AddDependant(…)` → `Guardianship.RegisterDependant(…)`
+  - `AgeAt(…)` → `DependantProfile.AgeAt(…)`
+  - `AnswerConsent(…)` → `Consent.Record(…)`
+  - `ChangeStanding(link, …)` → `link.ChangeStanding(…)`
+  - `ComesOfAgeOn(…)` → `DependantProfile.ComesOfAgeOn(…)`
+  - `ConsentsOwed(…)` → `ConsentForm.OwedBy(…)`
+  - `DeclareOfAge(profile)` → `profile.DeclareOfAge()`
+  - `DeclineGuardianInvitation(invitation)` → `invitation.Decline()`
+  - `DependantsOf(…)` → `Family.DependantsOf(…)`
+  - `EmergencyContactsOf(…)` → `Family.EmergencyContactsOf(…)`
+  - `FamiliesFor(…)` → `Family.Find(…)`
+  - `GuardiansOf(…)` → `Family.GuardiansOf(…)`
+  - `HandOverAccount(…)` → `DependantProfile.HandOverAccount(…)`
+  - `HasConsent(…)` → `ConsentForm.HasConsent(…)`
+  - `InviteGuardian(…)` → `GuardianInvitation.Send(…)`
+  - `IsMinor(…)` → `DependantProfile.IsMinor(…)`
+  - `KeepProfile(…)` → `DependantProfile.Keep(…)`
+  - `LinkGuardian(…)` → `Guardianship.Link(…)`
+  - `MajorityOn(…)` → `DependantProfile.MajorityOn(…)`
+  - `MayCollectNames(…)` → `Family.MayCollectNames(…)`
+  - `MeAndMyDependants()` → `Family.MeAndMyDependants()`
+  - `MyFamily()` → `Family.Mine()`
+  - `MyGuardianInvitations()` → `GuardianInvitation.Mine()`
+  - `MyGuardians()` → `Family.MyGuardians()`
+  - `NeedsGuardian(…)` → `DependantProfile.NeedsGuardian(…)`
+  - `PersonById(…)` → `Family.PersonWithId(…)`
+  - `ReviseConsentForm(form, …)` → `form.Revise(…)`
+  - `SetBornOn(profile, …)` → `profile.SetBornOn(…)`
+  - `WithdrawGuardianInvitation(invitation)` → `invitation.Withdraw()`
+- The policies an app writes its own rules with are members of `Guardianship`: `ActsForDependant(…)` → `Guardianship.ActsForDependant(…)`, `KeptInformedOf(…)` → `Guardianship.KeptInformedOf(…)`, `ActsForSomeone` → `Guardianship.ActsForSomeone`, `LooksAfterSomeone` → `Guardianship.LooksAfterSomeone`; a rule reads `allow update when Guardianship.ActsForSomeone where Guardianship.ActsForDependant(Child);`.
+- No longer public, so a project cannot call them: `DescribeFamilyMember(…)`, `LatestConsent(…)`, `DisplayNameOf(…)`, `IsGuardianOf(…)`, `MayAnswerFor(…)`, `MayChangeStanding(…)`, `MayInviteFor(…)`, `OpenFor(…)`, `UntilMajority(…)`. They are the package's own now.
+- Published tools, actions and actors keep their names: what calls them by name is unchanged.
+- A project moves when it bumps the kit: `use Osysharp.Guardianship@1;`, then the calls above.

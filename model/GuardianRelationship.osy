@@ -1,0 +1,11 @@
+namespace Osysharp.Guardianship;
+
+/// What a guardian is to the person they look after — what the app shows, and what the desk asks about.
+/// ⚠ Appended, never inserted: rows store the member.
+public enum GuardianRelationship {
+  [Label("Parent")] Parent,
+  [Label("Legal guardian")] LegalGuardian,
+  [Label("Carer")] Carer,
+  [Label("Relative")] Relative,
+  [Label("Other")] Other,
+}

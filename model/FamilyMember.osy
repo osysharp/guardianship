@@ -1,0 +1,19 @@
+namespace Osysharp.Guardianship;
+
+/// Everything about one person somebody looks after, as the caller may see it.
+public class FamilyMember {
+  public Guid PersonId;
+  public string Name = "";
+  /// "Age 9 · comes of age on 3 May 2035", or "" when no date of birth is known.
+  public string Facts = "";
+  public bool Minor;
+  /// The caller acts for them (rather than being kept informed).
+  public bool YouAct;
+  public List<GuardianLine> Guardians = [];
+  public List<ContactLine> Contacts = [];
+  public List<ConsentLine> Consents = [];
+  public int ConsentsOwed;
+  public string CareNotes = "";
+  /// The guardians who act for them, then the contacts allowed to collect them.
+  public List<string> MayCollect = [];
+}

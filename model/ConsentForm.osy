@@ -1,0 +1,57 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+// Consents: the questions an app asks a person — or, for a minor, their guardian — in words that are versioned, and
+// every answer kept with the words it answered.
+
+/// A question the app asks: photos on the website, first aid on site, travel with staff. Changing its words makes a new
+/// version, and the answers to the old one no longer count — everyone is asked again.
+public entity ConsentForm {
+  /// How the app's code asks about it — `HasConsent(person, "photos")`.
+  [Required, Unique("A consent form with that key already exists."), MaxLength(80)] string Key;
+  [Required, MaxLength(160)] string Title;
+  /// The words a person answers, exactly as shown.
+  [Required, MaxLength(8000)] string Wording;
+  int Version = 1;
+  /// Whether it is still asked. A retired form keeps its answers.
+  bool Active = true;
+
+  security {
+    allow read when IsAuthenticated;
+    allow create, update when ManagesGuardianships;
+    deny update Key;
+    deny update Wording, Version except via Revise;
+  }
+
+  /// Change a form's words: a new version, which everyone is asked again.
+  [Server, Authorize(ManagesGuardianships)]
+  public ConsentForm Revise(string wording) {
+    var trimmed = wording.Trim();
+    if (trimmed == "") { throw new ValidationException("A consent form needs its words."); }
+    if (trimmed == this.Wording) { return this; }
+    this.Wording = trimmed;
+    this.Version = this.Version + 1;
+    UnitOfWork.Commit();
+    return this;
+  }
+
+  /// True when `person` has given consent to the CURRENT words of the form keyed `key`. False when they refused, withdrew,
+  /// answered an older version, or never answered — and for a key no form has.
+  public static bool HasConsent(Principal person, string key) {
+    var form = ConsentForm.FirstOrDefault(f => f.Key == key);
+    if (form == null) { return false; }
+    var latest = Family.LatestConsent(person, form);
+    return latest != null && latest.Answer == ConsentAnswer.Given && latest.Version == form.Version;
+  }
+
+  /// The active forms `person` has no current answer to — what a guardian is asked to look at.
+  public static List<ConsentForm> OwedBy(Principal person) {
+    var owed = new List<ConsentForm>();
+    foreach (var form in ConsentForm.Where(f => f.Active).OrderBy(f => f.Title).Take(100).ToList()) {
+      var latest = Family.LatestConsent(person, form);
+      if (latest == null || latest.Version != form.Version) { owed.Add(form); }
+    }
+    return owed;
+  }
+}

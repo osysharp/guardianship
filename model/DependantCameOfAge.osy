@@ -1,0 +1,7 @@
+namespace Osysharp.Guardianship;
+
+using Osysharp.Identity;
+
+/// A person came of age: every guardian who acted for them now has the standing the app chose (`AtMajority`).
+[Event("Came of age")]
+public sealed class DependantCameOfAge { public Principal Person; }

@@ -1,0 +1,4 @@
+namespace Osysharp.Guardianship;
+
+[Route("/family/lookup")] [Title("Families")] [Authorize(SeesFamilies)] [Render(CSR)]
+public component FamilyLookupPage() { render { FamilyLookup(); } }

@@ -1,5 +1,5 @@
 // Everything the music school says to the kit: its roles, who runs the links, who reads them on the day, who may add a
-// child — and its own rule built on `KeptInformedOf`.
+// child — and its own rule built on `Guardianship.KeptInformedOf`.
 using Osysharp.Identity;
 using Osysharp.UserAccounts;
 using Osysharp.Guardianship;
@@ -35,7 +35,7 @@ entity LessonNote {
   [Required, MaxLength(400)] string Text;
   security {
     allow read when IsAuthenticated where Pupil == user;
-    allow read when LooksAfterSomeone where KeptInformedOf(Pupil);
+    allow read when Guardianship.LooksAfterSomeone where Guardianship.KeptInformedOf(Pupil);
     allow read, create when IsTeacher;
   }
 }

@@ -1,0 +1,5 @@
+namespace Osysharp.Guardianship;
+
+/// A guardian came to act for, or to be kept informed about, a person — a new link, or one that started again.
+[Event("Guardian linked")]
+public sealed class GuardianLinked { public Guardianship Guardianship; }
