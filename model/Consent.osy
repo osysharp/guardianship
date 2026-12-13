@@ -25,7 +25,7 @@ public entity Consent {
   /// May the caller answer for `person`? The person themself once they decide for themself; while they are a minor, a
   /// guardian who acts for them, and only that guardian.
   private static bool MayAnswerFor(Principal person) {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     if (me == null) { return false; }
     if (me.Id == person.Id) { return !DependantProfile.IsMinor(person); }
     return Guardianship.ActsForDependant(person);
@@ -35,12 +35,12 @@ public entity Consent {
   [Server, Authorize(IsAuthenticated)]
   public static Consent Record(Principal person, ConsentForm form, ConsentAnswer answer) {
     if (!MayAnswerFor(person)) {
-      if (person.Id == CurrentPrincipal().Id) { throw new NotAuthorized("A guardian answers this for you until you come of age."); }
+      if (person.Id == Principal.Current().Id) { throw new NotAuthorized("A guardian answers this for you until you come of age."); }
       throw new NotAuthorized("You can answer only for yourself or for someone you act for.");
     }
     if (!form.Active) { throw new ValidationException("This form is no longer asked."); }
     var consent = new Consent {
-      Person = person, Form = form, Version = form.Version, Wording = form.Wording, Answer = answer, AnsweredBy = CurrentPrincipal(),
+      Person = person, Form = form, Version = form.Version, Wording = form.Wording, Answer = answer, AnsweredBy = Principal.Current(),
     };
     UnitOfWork.Commit();
     Raise(new ConsentAnswered { Consent = consent });

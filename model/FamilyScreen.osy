@@ -48,7 +48,7 @@ public component FamilyScreen() {
     family = Family.Mine();
     mine = Family.MyGuardians();
     invitations = GuardianInvitation.Mine();
-    decidesForSelf = !DependantProfile.IsMinor(CurrentPrincipal());
+    decidesForSelf = !DependantProfile.IsMinor(Principal.Current());
   }
 
   action StartAdd() { adding = true; childName = ""; childBorn = null; childNotes = ""; addProblem = ""; }
@@ -135,7 +135,7 @@ public component FamilyScreen() {
   action StopStepBack() { steppingBack = Guid.Empty; }
   action StepBack() {
     try {
-      var me = CurrentPrincipal();
+      var me = Principal.Current();
       Guardianship.Single(x => x.Guardian == me && x.Dependant.Id == steppingBack).ChangeStanding(GuardianStanding.Informed, "Stepped back");
       notice = "You are kept informed about " + steppingBackName + " from now on.";
       steppingBack = Guid.Empty;

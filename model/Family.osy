@@ -32,7 +32,7 @@ public static class Family {
 
   /// The page's view of `person`.
   internal static FamilyMember Describe(Principal person) {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     var member = new FamilyMember {
       PersonId = person.Id, Name = person.DisplayName != "" ? person.DisplayName : person.Email,
       Minor = DependantProfile.IsMinor(person), YouAct = me != null && IsGuardianOf(me, person),
@@ -77,7 +77,7 @@ public static class Family {
 
   /// The people the caller looks after — acting for them first, then those they are kept informed about.
   public static List<FamilyMember> Mine() {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     var links = Guardianship.Where(g => g.Guardian == me && g.Standing != GuardianStanding.Ended)
       .OrderBy(g => g.Standing).ThenBy(g => g.LinkedOn).Take(50).ToList();
     List<FamilyMember> family = [];
@@ -87,7 +87,7 @@ public static class Family {
 
   /// The people who look after the caller.
   public static List<GuardianLine> MyGuardians() {
-    return Describe(CurrentPrincipal()).Guardians;
+    return Describe(Principal.Current()).Guardians;
   }
 
   /// The people staff look up on site: everyone with a profile whose name holds `search` (every one when it is empty).
@@ -122,7 +122,7 @@ public static class Family {
 
   /// The caller and everybody the caller acts for — themself first.
   public static List<Principal> MeAndMyDependants() {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     List<Principal> people = [me];
     foreach (var d in DependantsOf(me)) { people.Add(d); }
     return people;

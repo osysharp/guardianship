@@ -48,7 +48,7 @@ public entity DependantProfile {
   /// a date that makes them of age now ends the guardianships today.
   [Server, Authorize(IsAuthenticated)]
   public void SetBornOn(DateOnly bornOn) {
-    if (!ManagesGuardianships && !Family.IsGuardianOf(CurrentPrincipal(), this.Person)) {
+    if (!ManagesGuardianships && !Family.IsGuardianOf(Principal.Current(), this.Person)) {
       throw new NotAuthorized("Only the person's guardians, or the desk, can set their date of birth.");
     }
     if (this.CameOfAgeAt != null) { throw new ValidationException("They have already come of age."); }
@@ -98,7 +98,7 @@ public entity DependantProfile {
   /// until they come of age. Only the guardian who added them may — the one Accounts records.
   [Server, Authorize(MakesManagedAccounts)]
   public static void HandOverAccount(Principal dependant, string address) {
-    if (!Family.IsGuardianOf(CurrentPrincipal(), dependant)) {
+    if (!Family.IsGuardianOf(Principal.Current(), dependant)) {
       throw new NotAuthorized("Only someone who acts for them can hand their account over.");
     }
     ManagedAccountAddress.Give(User.Single(u => u.Id == dependant.Id), address);

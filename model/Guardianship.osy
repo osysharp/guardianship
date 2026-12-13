@@ -60,7 +60,7 @@ public entity Guardianship {
   [Server, Authorize(MakesManagedAccounts)]
   public static Guardianship RegisterDependant(string name, DateOnly? bornOn = null,
                                    GuardianRelationship relationship = GuardianRelationship.Parent, string careNotes = "") {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     if (bornOn != null && bornOn.Value > DateOnly.FromDateTime(DateTime.UtcNow)) {
       throw new ValidationException("A date of birth cannot be in the future.");
     }
@@ -111,7 +111,7 @@ public entity Guardianship {
   /// for themself — never while they are a minor.
   private bool MayChangeStanding(GuardianStanding standing) {
     if (ManagesGuardianships) { return true; }
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     if (me == null) { return false; }
     if (this.Guardian.Id == me.Id) { return (int)standing > (int)this.Standing; }
     if (this.Dependant.Id == me.Id) { return !DependantProfile.IsMinor(this.Dependant); }
@@ -124,7 +124,7 @@ public entity Guardianship {
   public Guardianship ChangeStanding(GuardianStanding standing, string reason = "") {
     if (this.Standing == standing) { return this; }
     if (!this.MayChangeStanding(standing)) {
-      if (this.Dependant.Id == CurrentPrincipal().Id) {
+      if (this.Dependant.Id == Principal.Current().Id) {
         throw new NotAuthorized("Your guardians look after this until you come of age.");
       }
       throw new NotAuthorized("You can step back from looking after someone, but not change anyone else's link.");

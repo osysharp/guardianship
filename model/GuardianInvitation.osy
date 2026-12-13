@@ -36,7 +36,7 @@ public entity GuardianInvitation {
   /// decide for themself, or whoever manages guardianships.
   private static bool MayInviteFor(Principal dependant) {
     if (ManagesGuardianships || Guardianship.ActsForDependant(dependant)) { return true; }
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     return me != null && me.Id == dependant.Id && !DependantProfile.IsMinor(dependant);
   }
 
@@ -48,8 +48,8 @@ public entity GuardianInvitation {
                                            GuardianStanding standing = GuardianStanding.Acting) {
     if (!MayInviteFor(dependant)) { throw new NotAuthorized("You can invite someone only for a person you act for."); }
     if (standing == GuardianStanding.Ended) { throw new ValidationException("Invite them to act for, or to be kept informed about, the person."); }
-    var email = NormalisedEmail(address);
-    if (!LooksLikeEmail(email)) { throw new ValidationException("That does not look like an email address."); }
+    var email = AccountAddress.Normalised(address);
+    if (!AccountAddress.LooksValid(email)) { throw new ValidationException("That does not look like an email address."); }
     if (dependant.Email == email) { throw new ValidationException("Nobody can be their own guardian."); }
     if (Guardianship.Any(g => g.Dependant == dependant && g.Guardian.Email == email && g.Standing == standing)) {
       throw new ValidationException("They already look after them.");
@@ -59,7 +59,7 @@ public entity GuardianInvitation {
       throw new ValidationException("An invitation to that address is already waiting for an answer.");
     }
     var invitation = new GuardianInvitation {
-      Dependant = dependant, Email = email, Relationship = relationship, Standing = standing, InvitedBy = CurrentPrincipal(),
+      Dependant = dependant, Email = email, Relationship = relationship, Standing = standing, InvitedBy = Principal.Current(),
       ExpiresAt = DateTime.UtcNow + App.Setting<GuardianshipSetup>().InvitationValidFor,
     };
     UnitOfWork.Commit();
@@ -69,7 +69,7 @@ public entity GuardianInvitation {
 
   /// The open invitations to the caller's own proven address.
   public static List<GuardianInvitation> Mine() {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     if (me == null || me.EmailVerifiedAt == null) { return []; }
     var now = DateTime.UtcNow;
     // The people each names come with it, read in the same query: the page says who invited you to look after whom, and
@@ -80,7 +80,7 @@ public entity GuardianInvitation {
   }
 
   private GuardianInvitation OpenFor() {
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     if (me == null || me.EmailVerifiedAt == null || me.Email != this.Email) {
       throw new NotAuthorized("This invitation was sent to another address.");
     }
@@ -94,7 +94,7 @@ public entity GuardianInvitation {
   [Server, Authorize(IsAuthenticated)]
   public Guardianship Accept() {
     this.OpenFor();
-    var me = CurrentPrincipal();
+    var me = Principal.Current();
     var dependant = this.Dependant;
     if (!MayLinkAsGuardian(me, dependant)) { throw new NotAuthorized("You cannot be linked as a guardian here. Ask the desk."); }
     this.State = GuardianInvitationState.Accepted;
@@ -126,7 +126,7 @@ public entity GuardianInvitation {
   /// Withdraw an invitation you sent, before it is answered (or the desk, any).
   [Server, Authorize(IsAuthenticated)]
   public void Withdraw() {
-    if (!ManagesGuardianships && this.InvitedBy.Id != CurrentPrincipal().Id) {
+    if (!ManagesGuardianships && this.InvitedBy.Id != Principal.Current().Id) {
       throw new NotAuthorized("Only the person who sent it can withdraw it.");
     }
     if (this.State != GuardianInvitationState.Open) { throw new ValidationException("This invitation has already been answered."); }
